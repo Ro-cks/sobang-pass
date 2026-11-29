@@ -1,0 +1,207 @@
+{
+  "subjectId": "english",
+  "questions": [
+    {
+      "id": "en-p-001",
+      "type": "past",
+      "year": 2025,
+      "exam": "샘플",
+      "chapter": "일상회화",
+      "stem": "빈칸에 들어갈 말로 가장 적절한 것은?\n\nA: I'm sorry I'm late. The traffic was terrible.\nB: ________ The meeting hasn't started yet.",
+      "choices": ["Don't mention it.", "No worries.", "It's on me.", "Same here."],
+      "answer": 2,
+      "explanation": "No worries.는 사과에 대해 '괜찮아요'라고 답하는 표현입니다. Don't mention it.은 감사에 대한 답(천만에요), It's on me.는 '내가 낼게'라는 뜻입니다.",
+      "sample": true
+    },
+    {
+      "id": "en-p-002",
+      "type": "past",
+      "year": 2025,
+      "exam": "샘플",
+      "chapter": "관용표현",
+      "stem": "밑줄 친 부분의 의미로 가장 적절한 것은?\n\n\"I'm going to call it a day. See you tomorrow.\"",
+      "choices": ["오늘은 그만 마치다", "하루 종일 전화하다", "휴가를 내다", "하루를 시작하다"],
+      "answer": 1,
+      "explanation": "call it a day는 '(그날 하던 일을) 그만 마치다'라는 뜻입니다.",
+      "sample": true
+    },
+    {
+      "id": "en-p-003",
+      "type": "past",
+      "year": 2024,
+      "exam": "샘플",
+      "chapter": "응급상황 회화",
+      "stem": "빈칸에 들어갈 말로 가장 적절한 것은?\n\nA: 911, what's your emergency?\nB: My neighbor's house is on fire!\nA: ________",
+      "choices": ["What's the address?", "How much is it?", "When did you buy it?", "Why are you calling me?"],
+      "answer": 1,
+      "explanation": "화재 신고를 받으면 가장 먼저 위치(주소)를 확인합니다.",
+      "sample": true
+    },
+    {
+      "id": "en-p-004",
+      "type": "past",
+      "year": 2024,
+      "exam": "샘플",
+      "chapter": "관용표현",
+      "stem": "'break the ice'의 의미로 가장 적절한 것은?",
+      "choices": ["어색한 분위기를 깨다", "약속을 어기다", "얼음을 깨서 구조하다", "기록을 갱신하다"],
+      "answer": 1,
+      "explanation": "break the ice는 처음 만난 사람들 사이의 어색한 분위기를 푼다는 뜻입니다.",
+      "sample": true
+    },
+    {
+      "id": "en-p-005",
+      "type": "past",
+      "year": 2023,
+      "exam": "샘플",
+      "chapter": "일상회화",
+      "stem": "두 사람의 대화 중 가장 어색한 것은?",
+      "choices": [
+        "A: Can you give me a hand?\nB: Sure, what do you need?",
+        "A: How have you been?\nB: Pretty good, thanks.",
+        "A: Would you mind opening the window?\nB: Yes, of course. I'll open it now.",
+        "A: What do you do for a living?\nB: I'm a firefighter."
+      ],
+      "answer": 3,
+      "explanation": "Would you mind ~?에 승낙할 때는 Not at all. / Of course not.처럼 부정으로 답합니다. Yes로 답하면 '싫다'는 뜻이 되어 뒤의 말과 어긋납니다.",
+      "sample": true
+    },
+    {
+      "id": "en-p-006",
+      "type": "past",
+      "year": 2023,
+      "exam": "샘플",
+      "chapter": "응급상황 회화",
+      "stem": "밑줄 친 부분과 의미가 가장 가까운 것은?\n\n\"Please stay calm. The ambulance is on its way.\"",
+      "choices": ["coming", "leaving", "waiting", "broken"],
+      "answer": 1,
+      "explanation": "on its way는 '오는 중, 가는 중'이라는 뜻으로 coming과 의미가 가장 가깝습니다.",
+      "sample": true
+    },
+    {
+      "id": "en-v-001",
+      "type": "variant",
+      "sourceId": "en-p-002",
+      "chapter": "관용표현",
+      "stem": "밑줄 친 부분의 의미로 가장 적절한 것은?\n\n\"It's getting late. Let's wrap it up for today.\"",
+      "choices": ["오늘은 이만 마무리하자", "오늘 선물을 포장하자", "오늘 일을 시작하자", "오늘 계획을 세우자"],
+      "answer": 1,
+      "explanation": "wrap up은 '마무리하다'라는 뜻으로 call it a day와 비슷하게 쓰입니다.",
+      "sample": true
+    },
+    {
+      "id": "en-v-002",
+      "type": "variant",
+      "sourceId": "en-p-005",
+      "chapter": "일상회화",
+      "stem": "빈칸에 들어갈 말로 가장 적절한 것은?\n\nA: Do you mind if I sit here?\nB: ________",
+      "choices": ["Not at all. Go ahead.", "Yes, please. Have a seat.", "I'd love to.", "It's up to me."],
+      "answer": 1,
+      "explanation": "Do you mind if I ~?(제가 ~해도 될까요?)에 허락할 때는 Not at all.처럼 부정으로 답합니다.",
+      "sample": true
+    },
+    {
+      "id": "en-v-003",
+      "type": "variant",
+      "sourceId": "en-p-003",
+      "chapter": "응급상황 회화",
+      "stem": "빈칸에 들어갈 말로 가장 적절한 것은?\n\nA: Is anyone injured?\nB: ________",
+      "choices": ["Yes, a man is bleeding from his head.", "No, I'm injuring now.", "It was injured by me.", "Yes, I'll be there soon."],
+      "answer": 1,
+      "explanation": "다친 사람이 있는지 묻는 말에 부상자의 상태로 답하는 것이 자연스럽습니다.",
+      "sample": true
+    }
+  ],
+  "concepts": [
+    {
+      "id": "en-c-001",
+      "chapter": "관용표현",
+      "term": "call it a day",
+      "summary": "오늘은 여기까지 하다",
+      "description": "하던 일을 그날은 그만 마치자고 할 때 쓰는 표현이다.",
+      "keyPoints": [
+        "예) Let's call it a day. (오늘은 여기까지 하죠.)",
+        "비슷한 표현: wrap up, call it quits",
+        "call it a night: 밤에 하던 일을 마치다"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-002",
+      "chapter": "관용표현",
+      "term": "break the ice",
+      "summary": "어색한 분위기를 깨다",
+      "description": "처음 만난 사람들 사이의 어색하고 서먹한 분위기를 풀 때 쓰는 표현이다.",
+      "keyPoints": [
+        "예) He told a joke to break the ice.",
+        "icebreaker: 분위기를 푸는 활동이나 말"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-003",
+      "chapter": "관용표현",
+      "term": "give someone a hand",
+      "summary": "~를 돕다",
+      "description": "다른 사람이 하는 일을 거들어 도와줄 때 쓰는 표현이다.",
+      "keyPoints": [
+        "예) Can you give me a hand with this box?",
+        "비슷한 표현: help out, lend a hand",
+        "give someone a big hand: 큰 박수를 보내다"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-004",
+      "chapter": "일상회화",
+      "term": "Would you mind ~ing?",
+      "summary": "~해 주시겠어요? (승낙은 Not at all)",
+      "description": "상대에게 어떤 행동을 해 줄 수 있는지 정중하게 부탁하는 표현으로, 승낙할 때는 부정어로 답한다.",
+      "keyPoints": [
+        "승낙: Not at all. / Of course not. / No, go ahead.",
+        "거절: Sorry, but ~ / I'd rather you didn't.",
+        "Do you mind if I ~?: 제가 ~해도 될까요?"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-005",
+      "chapter": "응급상황 회화",
+      "term": "on one's way",
+      "summary": "가는(오는) 중 / 곧 도착",
+      "description": "어떤 곳을 향해 이동하고 있거나 곧 도착하는 상태를 나타내는 표현이다.",
+      "keyPoints": [
+        "예) The ambulance is on its way.",
+        "on the way: 도중에",
+        "in the way: 방해가 되는"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-006",
+      "chapter": "일상회화",
+      "term": "No worries.",
+      "summary": "괜찮아요 / 신경 쓰지 마세요",
+      "description": "상대의 사과나 감사에 대해 괜찮다고 가볍게 답하는 표현이다.",
+      "keyPoints": [
+        "비슷한 표현: No problem. / It's okay. / Don't worry about it.",
+        "Don't mention it.: (감사에 대해) 천만에요",
+        "It's on me.: 내가 낼게"
+      ],
+      "sample": true
+    },
+    {
+      "id": "en-c-007",
+      "chapter": "응급상황 회화",
+      "term": "What's your emergency?",
+      "summary": "무슨 긴급 상황인가요? (신고 접수 첫마디)",
+      "description": "긴급 신고 전화를 받은 상담원이 신고자에게 어떤 일이 일어났는지 묻는 표현이다.",
+      "keyPoints": [
+        "이어지는 질문: What's the address? / Is anyone hurt?",
+        "Stay on the line.: 전화를 끊지 마세요",
+        "Help is on the way.: 구조대가 가고 있습니다"
+      ],
+      "sample": true
+    }
+  ]
+}
