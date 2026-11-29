@@ -86,6 +86,7 @@ export function QuestionHeader({ question, subject, index }: { question: Questio
         {index !== undefined ? <Text style={{ color: colors.primary }}>{`${index + 1}. `}</Text> : null}
         {question.stem}
       </Text>
+      {question.source ? <Text style={type.caption}>출처: {question.source}</Text> : null}
     </View>
   );
 }

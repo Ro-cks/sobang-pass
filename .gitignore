@@ -44,3 +44,6 @@ example
 
 # Supabase 키 등 로컬 환경변수
 .env
+
+# 기출 원본 PDF (저장소에 올리지 않음)
+raw/

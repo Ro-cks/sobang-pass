@@ -64,6 +64,7 @@ const toQuestion = (r) => {
   if (r.year) q.year = Number(r.year);
   if (r.exam) q.exam = r.exam;
   if (r.sourceId) q.sourceId = r.sourceId;
+  if (r.source) q.source = r.source;
   return q;
 };
 
@@ -105,6 +106,7 @@ function check() {
         errors.push(`${where(q.id)}: 정답 번호(${q.answer})가 보기 범위를 벗어남`);
       if (q.type === 'variant' && q.sourceId && !qIds.has(q.sourceId)) warnings.push(`${where(q.id)}: 원본 기출 ${q.sourceId} 없음`);
       if (q.type === 'past' && !q.year) warnings.push(`${where(q.id)}: 기출인데 연도가 없음`);
+      if (q.type === 'past' && !q.sample && !q.source) warnings.push(`${where(q.id)}: 실제 기출인데 출처(source)가 없음`);
     }
     for (const c of pack.concepts) {
       cCount++;
@@ -117,6 +119,12 @@ function check() {
     }
     if (pack.concepts.length < 4) warnings.push(`${file}: 개념이 4개 미만이면 퀴즈 보기를 다른 과목에서 가져옵니다`);
   }
+  const reviewIds = [];
+  for (const file of readdirSync(DATA_DIR).filter((f) => f.endsWith('.json'))) {
+    const pack = JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
+    for (const q of pack.questions) if (q.needsReview) reviewIds.push(q.id);
+  }
+  if (reviewIds.length) console.log(`📝 해설 검수 필요 ${reviewIds.length}문항: ${reviewIds.join(', ')}`);
   for (const w of warnings) console.warn(`⚠️  ${w}`);
   for (const e of errors) console.error(`❌ ${e}`);
   console.log(`\n문항 ${qCount}개, 개념 ${cCount}개 검사 · 오류 ${errors.length} · 경고 ${warnings.length}`);

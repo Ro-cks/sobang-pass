@@ -31,6 +31,10 @@ export interface Question {
   explanation: string;
   /** 변형문제의 원본 기출 id */
   sourceId?: string;
+  /** 출처 표시 (공공누리 조건). 예) "소방청, 2025년 소방공무원 공채 필기시험 (공공누리 제1유형)" */
+  source?: string;
+  /** 해설을 전문가가 한 번 더 확인해야 하는 문항 */
+  needsReview?: boolean;
   /** 앱 구조 확인용 샘플 문항 여부. 실제 문항으로 교체 후 false 또는 삭제 */
   sample?: boolean;
 }
