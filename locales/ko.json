@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "소방합격노트"
+  },
+  "android": {
+    "app_name": "소방합격노트"
+  }
+}
