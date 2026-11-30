@@ -55,11 +55,18 @@ export function getConcepts(subjectId?: SubjectId): Concept[] {
   return subjectId ? CONCEPTS.filter((c) => c.subjectId === subjectId) : CONCEPTS;
 }
 
-/** 과목의 단원 목록 (문항·개념에 등장하는 순서대로) */
+const CHAPTER_ORDER = new Map(PACKS.map((pack) => [pack.subjectId, pack.chapters ?? []]));
+
+/** 과목의 단원 목록 (데이터에 정한 순서 → 그 외는 문항·개념에 등장하는 순서) */
 export function getChapters(subjectId: SubjectId): string[] {
   const seen = new Set<string>();
   for (const item of [...getQuestions({ subjectId }), ...getConcepts(subjectId)]) seen.add(item.chapter);
-  return [...seen];
+  const order = CHAPTER_ORDER.get(subjectId) ?? [];
+  const rank = (chapter: string) => {
+    const i = order.indexOf(chapter);
+    return i === -1 ? order.length : i;
+  };
+  return [...seen].sort((a, b) => rank(a) - rank(b));
 }
 
 /** 기출 연도 목록 (최신순) */

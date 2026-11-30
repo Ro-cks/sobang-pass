@@ -57,6 +57,8 @@ export interface Concept {
 /** src/content/data/*.json 파일 형식 */
 export interface ContentPack {
   subjectId: SubjectId;
+  /** 단원 표시 순서. 없거나 빠진 단원은 문항·개념에 처음 나온 순서로 뒤에 붙습니다. */
+  chapters?: string[];
   questions: Omit<Question, 'subjectId'>[];
   concepts: Omit<Concept, 'subjectId'>[];
 }
