@@ -20,7 +20,7 @@ export const SUBJECTS: Subject[] = [
     id: 'fire-law',
     name: '소방관계법규',
     shortName: '법규',
-    description: '소방기본법·화재예방법·소방시설법·위험물법',
+    description: '소방기본법·화재예방법·소방시설법·위험물법 (공채·경채)',
     color: '#2F5BD3',
     softColor: '#E9EFFD',
     icon: 'document-text',
