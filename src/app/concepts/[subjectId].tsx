@@ -105,7 +105,11 @@ export default function ConceptCardsScreen() {
       <View style={styles.inner}>
         <View style={{ paddingHorizontal: 16 }}>{header}</View>
         {concepts.length === 0 ? (
-          <EmptyState icon="trophy-outline" title="모든 개념을 외웠어요!" description="필터를 끄면 전체 카드를 다시 볼 수 있어요." />
+          all.length === 0 ? (
+            <EmptyState icon="albums-outline" title="아직 개념카드가 없어요" description="이 과목의 개념카드는 준비 중이에요." />
+          ) : (
+            <EmptyState icon="trophy-outline" title="모든 개념을 외웠어요!" description="필터를 끄면 전체 카드를 다시 볼 수 있어요." />
+          )
         ) : (
           <View style={{ flex: 1 }} onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
             {pageWidth > 0 ? (

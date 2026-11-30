@@ -14,7 +14,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const DATA_DIR = resolve(import.meta.dirname, '..', 'src', 'content', 'data');
-const SUBJECTS = ['fire-science', 'fire-law', 'english'];
+const SUBJECTS = ['fire-science', 'fire-law', 'admin-law', 'emergency', 'english'];
 
 /* ───────── CSV 파서 (따옴표·쉼표·줄바꿈 지원) ───────── */
 function parseCsv(text) {
@@ -117,7 +117,7 @@ function check() {
       const bare = c.term.replace(/\(.*?\)/g, '').trim();
       if (bare && c.description.includes(bare)) warnings.push(`${where(c.id)}: 설명에 개념 이름("${bare}")이 들어 있어 퀴즈 정답이 드러남`);
     }
-    if (pack.concepts.length < 4) warnings.push(`${file}: 개념이 4개 미만이면 퀴즈 보기를 다른 과목에서 가져옵니다`);
+    if (pack.concepts.length > 0 && pack.concepts.length < 4) warnings.push(`${file}: 개념이 4개 미만이면 퀴즈 보기를 다른 과목에서 가져옵니다`);
   }
   const reviewIds = [];
   for (const file of readdirSync(DATA_DIR).filter((f) => f.endsWith('.json'))) {

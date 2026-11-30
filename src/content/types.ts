@@ -1,6 +1,6 @@
 import type { IconName } from '@/components/ui';
 
-export type SubjectId = 'fire-science' | 'fire-law' | 'english';
+export type SubjectId = 'fire-science' | 'fire-law' | 'admin-law' | 'emergency' | 'english';
 
 export interface Subject {
   id: SubjectId;

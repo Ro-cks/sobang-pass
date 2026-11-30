@@ -1,3 +1,5 @@
+import adminLaw from './data/admin-law.json';
+import emergency from './data/emergency.json';
 import english from './data/english.json';
 import fireLaw from './data/fire-law.json';
 import fireScience from './data/fire-science.json';
@@ -11,7 +13,7 @@ export * from './types';
  * 새 문항은 scripts/import-content.mjs 로 CSV → JSON 변환 후 여기 등록된 파일을 교체하세요.
  * (EAS Update를 쓰면 스토어 심사 없이 문항만 업데이트할 수 있습니다.)
  */
-const PACKS = [fireScience, fireLaw, english] as unknown as ContentPack[];
+const PACKS = [fireScience, fireLaw, adminLaw, emergency, english] as unknown as ContentPack[];
 
 export const QUESTIONS: Question[] = PACKS.flatMap((pack) =>
   pack.questions.map((q) => ({ ...q, subjectId: pack.subjectId }) as Question),
