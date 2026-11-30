@@ -39,15 +39,19 @@ npx expo start
 
 ## Supabase 연결 (회원·커뮤니티)
 
+자세한 절차는 [docs/SETUP.md](docs/SETUP.md)에 있습니다. 요약하면 다음과 같습니다.
+
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. (리전: Northeast Asia (Seoul))
 2. 대시보드 **SQL Editor**에 [supabase/migrations/20261129000000_init.sql](supabase/migrations/20261129000000_init.sql) 전체를 붙여넣고 실행합니다.
-3. `.env.example`을 `.env`로 복사하고 **Project Settings → API**의 URL과 publishable(anon) 키를 넣습니다.
+3. `.env.example`을 `.env`로 복사하고 `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 채웁니다. (대시보드 **Connect → Mobile → Expo React Native**에 나오는 값)
 4. **Authentication → URL Configuration → Redirect URLs**에 `sobangpass://auth/callback`을 추가합니다. (Expo Go로 테스트할 때는 `exp://**`도 추가)
-5. 카카오·Apple 로그인 설정은 [docs/RELEASE.md](docs/RELEASE.md)를 참고하세요.
+5. 카카오·Apple 로그인은 [docs/SETUP.md](docs/SETUP.md)의 4·5단계를 따릅니다.
 
 ## 문제·개념 데이터 넣기
 
-- 데이터 위치: `src/content/data/<과목>.json` (지금은 모두 **샘플 문항**이고 화면에 "샘플 문항" 표시가 붙습니다)
+- 데이터 위치: `src/content/data/<과목>.json`
+  - 소방학개론·소방관계법규·행정법총론·응급처치학개론에는 2021~2026년 실제 기출문제가 들어 있고, 문항마다 출처가 표시됩니다.
+  - 변형문제, 개념카드, 생활영어는 아직 **샘플**이며 화면에 "샘플" 표시가 붙습니다.
 - 엑셀로 작성: [content-templates/questions.csv](content-templates/questions.csv), [content-templates/concepts.csv](content-templates/concepts.csv) 양식을 복사해서 채운 뒤 UTF-8 CSV로 저장
 - 가져오기:
 
@@ -56,7 +60,7 @@ npm run content:import -- --subject fire-science --questions 내문제.csv --con
 ```
 
 - 검사만: `npm run content:check` (정답 번호 범위, id 중복, 퀴즈 설명에 정답 단어가 들어간 경우 등을 알려줍니다)
-- 과목 id: `fire-science`(소방학개론), `fire-law`(소방관계법규), `english`(생활영어)
+- 과목 id: `fire-science`(소방학개론), `fire-law`(소방관계법규), `admin-law`(행정법총론), `emergency`(응급처치학개론), `english`(생활영어)
 - 개념의 `description`은 퀴즈 문제로 쓰이므로 **개념 이름을 넣지 않고** 써야 합니다.
 - 앱 출시 후에는 `eas update`로 스토어 심사 없이 문항만 업데이트할 수 있습니다.
 
