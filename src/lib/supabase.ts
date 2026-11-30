@@ -7,11 +7,15 @@ import { AppState, Platform } from 'react-native';
 /**
  * .env 에 아래 값을 넣으면 Supabase(회원·커뮤니티)가 켜집니다.
  *   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
- *   EXPO_PUBLIC_SUPABASE_KEY=<publishable(anon) key>
+ *   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
  * 값이 없으면 앱은 "체험 모드"로 동작합니다 (회원·게시글이 이 기기에만 저장).
  */
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+// Supabase 대시보드 Connect 패널의 publishable key (sb_publishable_...). 예전 이름(anon key)도 받습니다.
+const key =
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.EXPO_PUBLIC_SUPABASE_KEY ??
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured = Boolean(url && key);
 
