@@ -37,6 +37,24 @@ npx expo start
 - 브라우저 미리보기: `npx expo start --web` (알림·Apple 로그인은 웹에서 동작하지 않습니다)
 - `.env`가 없으면 **체험 모드**로 동작합니다. 닉네임만 입력하면 커뮤니티를 써볼 수 있고, 글은 그 기기에만 저장됩니다.
 
+## 웹 버전 배포 (Expo Hosting)
+
+앱스토어 없이 아이폰·안드로이드 브라우저에서 쓸 수 있는 웹 버전입니다. 주소: https://sobang-pass.expo.app
+Safari에서 열고 공유 버튼 → "홈 화면에 추가"를 하면 앱처럼 쓸 수 있습니다. (퀴즈 알림은 웹에서 오지 않습니다)
+
+수정한 내용을 다시 올릴 때:
+
+```powershell
+npx expo export --platform web
+```
+
+```powershell
+npx eas-cli@latest deploy --prod
+```
+
+- `.env`가 있으면 그 값이 웹 버전에 들어갑니다. 없으면 체험 모드(기록이 각자 브라우저에만 저장)로 동작합니다.
+- 배포 기록은 [Expo 대시보드](https://expo.dev/accounts/wjdgusdn120/projects/sobang-pass/hosting/deployments)에서 볼 수 있습니다.
+
 ## Supabase 연결 (회원·커뮤니티)
 
 자세한 절차는 [docs/SETUP.md](docs/SETUP.md)에 있습니다. 요약하면 다음과 같습니다.
