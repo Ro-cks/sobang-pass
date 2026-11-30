@@ -45,10 +45,8 @@ export default function SignupScreen() {
       }
       const { needsConfirmation } = await auth.signUpWithEmail(email, password, nickname);
       if (needsConfirmation) setSentTo(email.trim());
-      else {
-        toast('가입을 완료했어요! 🔥');
-        router.dismissAll();
-      }
+      // 바로 로그인된 경우: 루트 레이아웃이 과목 선택 화면으로 옮겨 줍니다.
+      else toast('가입을 완료했어요! 🔥');
     } catch (e) {
       alert('가입하지 못했어요', friendlyError(e));
     } finally {

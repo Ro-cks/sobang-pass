@@ -21,11 +21,8 @@ export default function LoginScreen() {
   const [nickname, setNickname] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
 
-  const finish = () => {
-    toast('환영해요! 🔥');
-    if (router.canGoBack()) router.back();
-    else router.replace('/my');
-  };
+  // 화면 이동은 하지 않습니다. 로그인되면 루트 레이아웃(Stack.Protected)이 과목 선택 화면이나 홈으로 옮겨 줍니다.
+  const finish = () => toast('환영해요! 🔥');
 
   const run = async (key: string, fn: () => Promise<boolean | void>) => {
     if (!agreed) {
@@ -47,13 +44,13 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <Screen>
+      <Screen topInset>
         <View style={styles.hero}>
           <View style={styles.logo}>
             <Ionicons name="flame" size={30} color={colors.white} />
           </View>
           <Text style={type.h1}>소방합격노트 시작하기</Text>
-          <Text style={[type.bodySub, { textAlign: 'center' }]}>로그인하면 커뮤니티에 글과 댓글을 남길 수 있어요.{'\n'}학습 기록은 로그인 없이도 이 기기에 저장돼요.</Text>
+          <Text style={[type.bodySub, { textAlign: 'center' }]}>로그인하고 지원 분야와 공부할 과목을 고르면{'\n'}바로 기출문제를 풀 수 있어요.</Text>
         </View>
 
         <CheckRow checked={agreed} onToggle={() => setAgreed(!agreed)}>

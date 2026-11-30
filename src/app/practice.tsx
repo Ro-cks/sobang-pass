@@ -7,6 +7,7 @@ import { ChoiceList, QuestionHeader } from '@/components/study';
 import { Button, Card, EmptyState, IconButton, ProgressBar, Screen } from '@/components/ui';
 import { getQuestion, getQuestions, getSubject, isSubjectId, QUESTIONS, type Question } from '@/content';
 import { shuffle } from '@/lib/random';
+import { getMySubjectIds } from '@/stores/settings';
 import { useStudyStore } from '@/stores/study';
 import { toast } from '@/stores/toast';
 import { colors, radius, type } from '@/theme';
@@ -38,8 +39,10 @@ function buildList(p: Params): Question[] {
       return fromIds(bookmarkIds);
     case 'ids':
       return fromIds((p.ids ?? '').split(',').filter(Boolean));
-    case 'random':
-      return shuffle(subjectId ? getQuestions({ subjectId }) : QUESTIONS).slice(0, 10);
+    case 'random': {
+      const mine = getMySubjectIds();
+      return shuffle(subjectId ? getQuestions({ subjectId }) : QUESTIONS.filter((q) => mine.includes(q.subjectId))).slice(0, 10);
+    }
     case 'variant':
       return getQuestions({ subjectId, type: 'variant', chapter: p.chapter });
     case 'all':
@@ -64,7 +67,7 @@ export default function PracticeScreen() {
 
   const { recordAnswer, removeWrong, toggleBookmark, bookmarkIds } = useStudyStore();
 
-  const title = [subject?.shortName ?? (source === 'random' ? '전 과목' : null), params.year ? `${params.year}년` : null, params.chapter ?? SOURCE_LABEL[source]]
+  const title = [subject?.shortName ?? (source === 'random' ? '내 과목' : null), params.year ? `${params.year}년` : null, params.chapter ?? SOURCE_LABEL[source]]
     .filter(Boolean)
     .join(' · ');
 

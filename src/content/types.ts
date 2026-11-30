@@ -2,6 +2,19 @@ import type { IconName } from '@/components/ui';
 
 export type SubjectId = 'fire-science' | 'fire-law' | 'admin-law' | 'emergency' | 'english';
 
+/** 지원 분야: 공개경쟁채용(공채) / 경력경쟁채용(경채) */
+export type ExamTrack = 'public' | 'career';
+
+export interface ExamTrackInfo {
+  id: ExamTrack;
+  name: string;
+  fullName: string;
+  description: string;
+  icon: IconName;
+  /** 이 분야를 고르면 미리 선택해 두는 과목 */
+  recommended: SubjectId[];
+}
+
 export interface Subject {
   id: SubjectId;
   name: string;

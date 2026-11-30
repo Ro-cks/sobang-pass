@@ -4,7 +4,7 @@ import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { NumberStepper } from '@/components/NumberStepper';
 import { Button, Card, Chip, Notice, Screen } from '@/components/ui';
-import { SUBJECTS, type SubjectId } from '@/content';
+import { type SubjectId } from '@/content';
 import { alert } from '@/lib/confirm';
 import { formatTime } from '@/lib/date';
 import {
@@ -14,13 +14,18 @@ import {
   scheduleDailyQuiz,
   sendTestNotification,
 } from '@/lib/notifications';
-import { useSettingsStore, type QuizReminder } from '@/stores/settings';
+import { useMySubjects, useSettingsStore, type QuizReminder } from '@/stores/settings';
 import { toast } from '@/stores/toast';
 import { colors, type } from '@/theme';
 
 export default function NotificationSettingsScreen() {
   const { reminder, setReminder } = useSettingsStore();
-  const [draft, setDraft] = useState<QuizReminder>(reminder);
+  const mySubjects = useMySubjects();
+  const [draft, setDraft] = useState<QuizReminder>(() => ({
+    ...reminder,
+    // 공부 과목에서 뺀 과목은 퀴즈 과목에서도 뺍니다.
+    subjectIds: reminder.subjectIds.filter((id) => mySubjects.some((s) => s.id === id)),
+  }));
   const [saving, setSaving] = useState(false);
 
   const toggleSubject = (id: SubjectId) =>
@@ -126,7 +131,7 @@ export default function NotificationSettingsScreen() {
       <Card style={[{ gap: 12 }, !draft.enabled && { opacity: 0.5 }]}>
         <Text style={type.h3}>퀴즈 과목</Text>
         <View style={styles.presets}>
-          {SUBJECTS.map((s) => (
+          {mySubjects.map((s) => (
             <Chip key={s.id} label={s.name} selected={draft.subjectIds.includes(s.id)} color={s.color} onPress={() => toggleSubject(s.id)} />
           ))}
         </View>

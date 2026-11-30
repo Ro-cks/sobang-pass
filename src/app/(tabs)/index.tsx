@@ -5,16 +5,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ExamSummaryLine } from '@/components/exam';
 import { SubjectProgress } from '@/components/study';
 import { Badge, Card, IconButton, Screen, SectionHeader, Stat, TopBar, type IconName } from '@/components/ui';
-import { getConcept, getSubject, SUBJECTS } from '@/content';
+import { getConcept, getSubject } from '@/content';
 import { pickConceptForDate } from '@/lib/dailyQuiz';
 import { dateKey, formatDday, formatKoreanDate, formatTime } from '@/lib/date';
-import { useSettingsStore } from '@/stores/settings';
+import { useMySubjects, useSettingsStore } from '@/stores/settings';
 import { dailyStreak, useStudyStore } from '@/stores/study';
 import { colors, radius, type } from '@/theme';
 
 export default function HomeScreen() {
   const { examDate, examTitle, reminder } = useSettingsStore();
   const { daily, activity, wrongIds, bookmarkIds, exams } = useStudyStore();
+  const mySubjects = useMySubjects();
 
   const today = dateKey();
   const todayLog = daily[today];
@@ -97,8 +98,8 @@ export default function HomeScreen() {
         <QuickAction icon="timer-outline" label="모의고사" onPress={() => router.push('/exam')} />
       </View>
 
-      <SectionHeader title="과목별 학습" actionLabel="전체 보기" onAction={() => router.push('/study')} />
-      {SUBJECTS.map((s) => (
+      <SectionHeader title="내 과목" actionLabel="과목 변경" onAction={() => router.push('/settings/study-plan')} />
+      {mySubjects.map((s) => (
         <Card key={s.id} onPress={() => router.push({ pathname: '/subject/[id]', params: { id: s.id } })}>
           <SubjectProgress subject={s} compact />
         </Card>
