@@ -3,6 +3,20 @@
 회원가입, 로그인, 커뮤니티를 실제 서버에 연결하는 절차입니다.
 `.env`가 없으면 앱은 **체험 모드**로 동작하므로, 이 설정 없이도 학습 기능은 모두 쓸 수 있습니다.
 
+## Supabase가 꼭 필요한가요?
+
+| | 체험 모드 (Supabase 없음) | Supabase 연결 |
+| --- | --- | --- |
+| 로그인 | 닉네임만 입력 | 이메일·비밀번호 (카카오·Apple은 선택) |
+| 공부 기록 (풀이·틀린 횟수·즐겨찾기) | 그 기기(브라우저)에 저장 | **똑같이 기기에 저장** (서버로 옮겨지지 않음) |
+| 커뮤니티 글 | 내 기기에서만 보임 | 모든 사용자가 같이 봄 |
+| 다른 기기에서 같은 계정 | 안 됨 | 계정은 같지만 공부 기록은 기기마다 따로 |
+| 비용·준비 | 없음 | Supabase 무료 요금제, 아래 1~3단계 (약 20분) |
+
+- **혼자 또는 친구 한두 명이 공부용으로만 쓰면 체험 모드로 충분합니다.**
+- 커뮤니티로 서로 글을 주고받고 싶을 때, 또는 스토어에 출시할 때 Supabase를 연결하세요.
+- 웹 버전(아이폰 Safari)은 **"홈 화면에 추가"로 설치해 쓰는 것**을 권장합니다. Safari 탭으로만 쓰면 오래(약 7일 이상) 열지 않았을 때 브라우저가 저장 데이터를 지울 수 있습니다.
+
 > 대시보드 메뉴 이름은 Supabase·카카오·Apple이 자주 바꿉니다. 화면이 이 문서와 다르면 각 서비스의 최신 안내를 함께 확인하세요.
 
 | 순서 | 할 일 | 필요한 것 |
@@ -51,13 +65,16 @@ npx expo start --clear
 ## 3. 이메일 로그인
 
 1. **Authentication → Sign In / Providers → Email**이 켜져 있는지 확인합니다 (기본값 ON).
-2. **Confirm email**(가입 시 메일 인증)은 켜 두는 것을 권장합니다.
-   - 켜 두면 가입 후 받은 메일의 링크를 눌러야 로그인할 수 있습니다.
-   - Supabase 기본 메일 발송은 시간당 보낼 수 있는 양이 적습니다. 출시 전에는 **Authentication → Emails → SMTP Settings**에서 자체 메일 서버(SMTP)를 연결하세요.
-3. 앱의 MY → 로그인 → 이메일로 가입해 보고, **Authentication → Users**에 사용자가 생기는지 확인합니다.
+2. **Confirm email**(가입 시 메일 인증)을 정합니다.
+   - **친구 몇 명만 쓸 때 (간단하게):** 끄면 가입하자마자 바로 로그인됩니다. 메일 발송 한도도 신경 쓸 필요가 없습니다.
+   - **출시할 때:** 켜 두세요. 가입 후 받은 메일의 링크를 눌러야 로그인할 수 있습니다. Supabase 기본 메일 발송은 시간당 보낼 수 있는 양이 적으니 **Authentication → Emails → SMTP Settings**에서 자체 메일 서버(SMTP)를 연결하세요.
+3. 앱 로그인 화면에서 "처음이라면 회원가입"으로 가입해 보고, **Authentication → Users**에 사용자가 생기는지 확인합니다.
    - 가입하면 `profiles` 테이블에 닉네임이 자동으로 만들어집니다.
+   - Supabase는 아이디(username) 로그인을 따로 지원하지 않아서, 이 앱은 이메일을 아이디처럼 씁니다.
 
-## 4. 카카오 로그인
+## 4. 카카오 로그인 (선택)
+
+카카오 로그인 버튼은 기본으로 숨겨져 있습니다. 아래 설정을 마친 뒤 `.env`에 `EXPO_PUBLIC_KAKAO_LOGIN=true`를 넣어야 보입니다. (빌드·웹 배포용 EAS 환경변수에도 같은 값을 등록)
 
 **Kakao Developers 쪽**
 
@@ -74,6 +91,10 @@ npx expo start --clear
 **Supabase 쪽**
 
 6. **Authentication → Sign In / Providers → Kakao**에서 Kakao Enabled를 켜고 Client ID(REST API 키)와 Client Secret을 넣은 뒤 저장합니다.
+
+**앱 쪽**
+
+7. `.env`에 `EXPO_PUBLIC_KAKAO_LOGIN=true`를 넣고 개발 서버를 다시 시작합니다 (`npx expo start --clear`).
 
 **동작 확인**
 
@@ -114,7 +135,7 @@ npx eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --valu
 ## 출시 전 점검
 
 - [ ] Redirect URLs에서 `exp://**` 삭제
-- [ ] Confirm email 켜기, 자체 SMTP 연결
+- [ ] Confirm email 켜기, 자체 SMTP 연결 (친구 테스트 때 꺼 두었다면 다시 켜기)
 - [ ] 카카오 앱의 **앱 아이콘·이름** 등록 (로그인 동의 화면에 표시됨)
 - [ ] Apple Client IDs에서 `host.exp.Exponent` 삭제
 - [ ] 심사용 테스트 이메일 계정 만들기 (App Store 심사 메모에 적을 계정)

@@ -1,18 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppleSignInButton } from '@/components/AppleSignInButton';
 import { CheckRow, Field, TermsText } from '@/components/forms';
-import { Button, Card, Notice, Screen } from '@/components/ui';
+import { Button, Card, Screen } from '@/components/ui';
 import { alert } from '@/lib/confirm';
 import { findBannedWord, NICKNAME_RULE } from '@/lib/moderation';
-import { friendlyError } from '@/lib/supabase';
+import { friendlyError, isKakaoLoginEnabled } from '@/lib/supabase';
 import { useAuth } from '@/services/auth';
 import { toast } from '@/stores/toast';
 import { colors, radius, type } from '@/theme';
 
+/**
+ * 로그인 화면
+ * - 체험 모드(Supabase 미연결): 닉네임만 정하면 시작. 기록은 이 기기에만 저장
+ * - Supabase 연결: 이메일·비밀번호 (카카오는 EXPO_PUBLIC_KAKAO_LOGIN=true일 때만, Apple은 iPhone 앱에서만)
+ */
 export default function LoginScreen() {
   const auth = useAuth();
   const [agreed, setAgreed] = useState(false);
@@ -41,6 +46,7 @@ export default function LoginScreen() {
   };
 
   const demo = auth.mode === 'demo';
+  const showSocial = !demo && (isKakaoLoginEnabled || Platform.OS === 'ios');
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -50,16 +56,15 @@ export default function LoginScreen() {
             <Ionicons name="flame" size={30} color={colors.white} />
           </View>
           <Text style={type.h1}>소방합격노트 시작하기</Text>
-          <Text style={[type.bodySub, { textAlign: 'center' }]}>로그인하고 지원 분야와 공부할 과목을 고르면{'\n'}바로 기출문제를 풀 수 있어요.</Text>
+          <Text style={[type.bodySub, { textAlign: 'center' }]}>
+            {demo ? '닉네임만 정하면 바로 시작해요.' : '로그인하고 지원 분야와 공부할 과목을 고르면'}
+            {'\n'}
+            {demo ? '지원 분야와 과목을 고르고 기출문제를 풀어 보세요.' : '바로 기출문제를 풀 수 있어요.'}
+          </Text>
         </View>
-
-        <CheckRow checked={agreed} onToggle={() => setAgreed(!agreed)}>
-          <TermsText />
-        </CheckRow>
 
         {demo ? (
           <Card style={{ gap: 12 }}>
-            <Notice text="지금은 체험 모드예요. Supabase를 연결하면 카카오·Apple·이메일 로그인이 켜집니다. 체험 계정은 이 기기에만 저장돼요." />
             <Field
               label="닉네임"
               value={nickname}
@@ -68,8 +73,11 @@ export default function LoginScreen() {
               maxLength={12}
               autoCapitalize="none"
             />
+            <CheckRow checked={agreed} onToggle={() => setAgreed(!agreed)}>
+              <TermsText />
+            </CheckRow>
             <Button
-              title="체험 계정으로 시작"
+              title="시작하기"
               loading={busy === 'demo'}
               disabled={!NICKNAME_RULE.test(nickname.trim())}
               onPress={() =>
@@ -79,37 +87,50 @@ export default function LoginScreen() {
                 })
               }
             />
+            <Text style={type.caption}>
+              공부 기록은 이 {Platform.OS === 'web' ? '브라우저' : '기기'}에 저장돼요.
+              {Platform.OS === 'web' ? ' 아이폰은 Safari 공유 버튼 → "홈 화면에 추가"로 설치해 쓰면 기록이 더 안전하게 남아요.' : ''}
+            </Text>
           </Card>
-        ) : null}
+        ) : (
+          <>
+            <Card style={{ gap: 12 }}>
+              <Field label="이메일" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+              <Field label="비밀번호" value={password} onChangeText={setPassword} placeholder="8자 이상" secureTextEntry autoComplete="password" />
+              <CheckRow checked={agreed} onToggle={() => setAgreed(!agreed)}>
+                <TermsText />
+              </CheckRow>
+              <Button
+                title="로그인"
+                loading={busy === 'email'}
+                disabled={!email.trim() || password.length < 6}
+                onPress={() => run('email', () => auth.signInWithEmail(email, password))}
+              />
+              <Button title="처음이라면 회원가입" variant="outline" onPress={() => router.push('/auth/signup')} />
+            </Card>
 
-        <View style={{ gap: 10, opacity: demo ? 0.45 : 1 }} pointerEvents={demo ? 'none' : 'auto'}>
-          <Pressable
-            onPress={() => run('kakao', auth.signInWithKakao)}
-            disabled={!!busy}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.kakao, pressed && { opacity: 0.8 }]}>
-            <Ionicons name="chatbubble" size={18} color={colors.kakaoText} />
-            <Text style={styles.kakaoText}>{busy === 'kakao' ? '연결 중…' : '카카오로 계속하기'}</Text>
-          </Pressable>
-          <AppleSignInButton disabled={!!busy} onPress={() => run('apple', auth.signInWithApple)} />
-
-          <View style={styles.divider}>
-            <View style={styles.line} />
-            <Text style={type.caption}>또는 이메일로 로그인</Text>
-            <View style={styles.line} />
-          </View>
-
-          <Field label="이메일" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-          <Field label="비밀번호" value={password} onChangeText={setPassword} placeholder="8자 이상" secureTextEntry autoComplete="password" />
-          <Button
-            title="이메일로 로그인"
-            variant="outline"
-            loading={busy === 'email'}
-            disabled={!email.trim() || password.length < 6}
-            onPress={() => run('email', () => auth.signInWithEmail(email, password))}
-          />
-          <Button title="이메일로 회원가입" variant="ghost" onPress={() => router.push('/auth/signup')} />
-        </View>
+            {showSocial ? (
+              <View style={{ gap: 10 }}>
+                <View style={styles.divider}>
+                  <View style={styles.line} />
+                  <Text style={type.caption}>또는</Text>
+                  <View style={styles.line} />
+                </View>
+                {isKakaoLoginEnabled ? (
+                  <Pressable
+                    onPress={() => run('kakao', auth.signInWithKakao)}
+                    disabled={!!busy}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.kakao, pressed && { opacity: 0.8 }]}>
+                    <Ionicons name="chatbubble" size={18} color={colors.kakaoText} />
+                    <Text style={styles.kakaoText}>{busy === 'kakao' ? '연결 중…' : '카카오로 계속하기'}</Text>
+                  </Pressable>
+                ) : null}
+                <AppleSignInButton disabled={!!busy} onPress={() => run('apple', auth.signInWithApple)} />
+              </View>
+            ) : null}
+          </>
+        )}
       </Screen>
     </KeyboardAvoidingView>
   );
