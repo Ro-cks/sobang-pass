@@ -9,7 +9,9 @@ import { useStudyStore } from '@/stores/study';
 import { colors } from '@/theme';
 
 export default function StudyScreen() {
-  const { wrongIds, bookmarkIds } = useStudyStore();
+  const { wrongIds, bookmarkIds, favoriteConceptIds, attempts, conceptAttempts } = useStudyStore();
+  const everWrong = Object.values(attempts).filter((a) => a.wrong > 0).length;
+  const conceptWrong = Object.values(conceptAttempts).filter((a) => a.wrong > 0).length;
   const mySubjects = useMySubjects();
 
   return (
@@ -57,16 +59,23 @@ export default function StudyScreen() {
         <ListRow
           icon="close-circle-outline"
           iconColor={colors.danger}
-          title="전체 오답노트"
-          subtitle={`${wrongIds.length}문항 · 맞히면 자동으로 빠져요`}
-          onPress={() => router.push({ pathname: '/practice', params: { source: 'wrong' } })}
+          title="틀린 문제 · 틀린 횟수"
+          subtitle={`틀린 적 있는 문제 ${everWrong}개 · 오답노트 ${wrongIds.length}개`}
+          onPress={() => router.push({ pathname: '/review', params: { tab: 'wrong' } })}
         />
         <ListRow
-          icon="bookmark-outline"
-          iconColor={colors.info}
-          title="전체 북마크"
-          subtitle={`${bookmarkIds.length}문항`}
-          onPress={() => router.push({ pathname: '/practice', params: { source: 'bookmark' } })}
+          icon="help-circle-outline"
+          iconColor={colors.danger}
+          title="틀린 개념 · 개념 퀴즈"
+          subtitle={`개념 퀴즈에서 틀린 개념 ${conceptWrong}개`}
+          onPress={() => router.push({ pathname: '/review', params: { tab: 'concepts' } })}
+        />
+        <ListRow
+          icon="star-outline"
+          iconColor={colors.warning}
+          title="즐겨찾기"
+          subtitle={`문제 ${bookmarkIds.length}개 · 개념 ${favoriteConceptIds.length}개`}
+          onPress={() => router.push({ pathname: '/review', params: { tab: 'favorites' } })}
         />
         <ListRow
           icon="shuffle"

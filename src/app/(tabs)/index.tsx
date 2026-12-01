@@ -14,7 +14,7 @@ import { colors, radius, type } from '@/theme';
 
 export default function HomeScreen() {
   const { examDate, examTitle, reminder } = useSettingsStore();
-  const { daily, activity, wrongIds, bookmarkIds, exams } = useStudyStore();
+  const { daily, activity, wrongIds, bookmarkIds, favoriteConceptIds, exams } = useStudyStore();
   const mySubjects = useMySubjects();
 
   const today = dateKey();
@@ -92,8 +92,13 @@ export default function HomeScreen() {
 
       {/* 바로가기 */}
       <View style={styles.quickGrid}>
-        <QuickAction icon="close-circle-outline" label="오답노트" count={wrongIds.length} onPress={() => router.push({ pathname: '/practice', params: { source: 'wrong' } })} />
-        <QuickAction icon="bookmark-outline" label="북마크" count={bookmarkIds.length} onPress={() => router.push({ pathname: '/practice', params: { source: 'bookmark' } })} />
+        <QuickAction icon="close-circle-outline" label="오답노트" count={wrongIds.length} onPress={() => router.push({ pathname: '/review', params: { tab: 'wrong' } })} />
+        <QuickAction
+          icon="star-outline"
+          label="즐겨찾기"
+          count={bookmarkIds.length + favoriteConceptIds.length}
+          onPress={() => router.push({ pathname: '/review', params: { tab: 'favorites' } })}
+        />
         <QuickAction icon="shuffle" label="랜덤 10문제" onPress={() => router.push({ pathname: '/practice', params: { source: 'random' } })} />
         <QuickAction icon="timer-outline" label="모의고사" onPress={() => router.push('/exam')} />
       </View>

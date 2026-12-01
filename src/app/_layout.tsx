@@ -84,6 +84,8 @@ function RootNavigator() {
           <Stack.Screen name="concepts/[subjectId]" options={{ title: '개념카드' }} />
           <Stack.Screen name="concept/[id]" options={{ title: '개념 요약' }} />
           <Stack.Screen name="daily-quiz" options={{ title: '오늘의 개념 퀴즈' }} />
+          <Stack.Screen name="concept-quiz" options={{ title: '개념 퀴즈' }} />
+          <Stack.Screen name="review" options={{ title: '복습 노트' }} />
           <Stack.Screen name="exam/session" options={{ title: '모의고사', gestureEnabled: false }} />
           <Stack.Screen name="exam/result/[id]" options={{ title: '모의고사 결과' }} />
           <Stack.Screen name="settings/study-plan" options={{ title: '지원 분야·공부 과목' }} />

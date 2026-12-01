@@ -5,7 +5,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConceptSummary } from '@/components/study';
-import { Card, Chip, EmptyState, ListRow, Screen } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, ListRow, Screen } from '@/components/ui';
 import { getConcepts, getSubject, type Concept } from '@/content';
 import { useStudyStore } from '@/stores/study';
 import { CONTENT_MAX_WIDTH, colors, radius, type } from '@/theme';
@@ -16,7 +16,7 @@ export default function ConceptCardsScreen() {
   const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
   const subject = getSubject(subjectId);
   const insets = useSafeAreaInsets();
-  const { memorizedConceptIds, toggleMemorized } = useStudyStore();
+  const { memorizedConceptIds, toggleMemorized, favoriteConceptIds, toggleFavoriteConcept } = useStudyStore();
 
   const [mode, setMode] = useState<Mode>('card');
   const [hideTerms, setHideTerms] = useState(false);
@@ -66,6 +66,15 @@ export default function ConceptCardsScreen() {
           외움 {memorizedCount}/{all.length}
         </Text>
       </View>
+      {all.length ? (
+        <Button
+          title="이 과목 개념 퀴즈 풀기"
+          size="md"
+          variant="outline"
+          icon="help-circle-outline"
+          onPress={() => router.push({ pathname: '/concept-quiz', params: { source: 'subject', subjectId: subject.id } })}
+        />
+      ) : null}
     </View>
   );
 
@@ -82,11 +91,14 @@ export default function ConceptCardsScreen() {
               subtitle={hideTerms ? c.description : c.summary}
               last={i === concepts.length - 1}
               right={
-                memorizedConceptIds.includes(c.id) ? (
-                  <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-                ) : (
-                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                )
+                <View style={styles.rowIcons}>
+                  {favoriteConceptIds.includes(c.id) ? <Ionicons name="star" size={18} color={colors.warning} /> : null}
+                  {memorizedConceptIds.includes(c.id) ? (
+                    <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+                  ) : (
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                  )}
+                </View>
               }
               onPress={() => router.push({ pathname: '/concept/[id]', params: { id: c.id } })}
             />
@@ -98,6 +110,7 @@ export default function ConceptCardsScreen() {
 
   const current = concepts[index];
   const isMemorized = current ? memorizedConceptIds.includes(current.id) : false;
+  const isFavorite = current ? favoriteConceptIds.includes(current.id) : false;
 
   return (
     <View style={styles.root}>
@@ -155,6 +168,13 @@ export default function ConceptCardsScreen() {
               <Ionicons name={isMemorized ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={isMemorized ? colors.white : colors.textSub} />
               <Text style={[styles.memoText, isMemorized && { color: colors.white }]}>{isMemorized ? '외웠어요' : '외웠으면 체크'}</Text>
             </Pressable>
+            <Pressable
+              onPress={() => toggleFavoriteConcept(current.id)}
+              style={styles.navBtn}
+              accessibilityRole="button"
+              accessibilityLabel={isFavorite ? '즐겨찾기 해제' : '즐겨찾기'}>
+              <Ionicons name={isFavorite ? 'star' : 'star-outline'} size={20} color={isFavorite ? colors.warning : colors.textSub} />
+            </Pressable>
             <Text style={styles.pageText}>
               {index + 1}/{concepts.length}
             </Text>
@@ -182,6 +202,7 @@ const styles = StyleSheet.create({
   segmentText: { fontSize: 14, fontWeight: '700', color: colors.textMuted },
   chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   page: { padding: 16, paddingBottom: 24 },
+  rowIcons: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bottomBar: {
     flexDirection: 'row',
     alignItems: 'center',

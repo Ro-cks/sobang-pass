@@ -77,9 +77,9 @@ export default function SubjectScreen() {
 
       <Card style={{ paddingVertical: 0 }}>
         <ListRow
-          icon="bookmark-outline"
-          iconColor={colors.info}
-          title="북마크한 문제"
+          icon="star-outline"
+          iconColor={colors.warning}
+          title="즐겨찾기한 문제"
           subtitle={`${bookmarks}문항`}
           last
           onPress={() => practice({ source: 'bookmark' })}

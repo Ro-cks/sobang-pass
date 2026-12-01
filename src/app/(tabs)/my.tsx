@@ -48,7 +48,7 @@ export default function MyScreen() {
   };
 
   const resetStudy = async () => {
-    const ok = await confirm('학습 기록을 초기화할까요?', '풀이 기록, 오답노트, 북마크, 모의고사 기록이 모두 지워져요.', {
+    const ok = await confirm('학습 기록을 초기화할까요?', '풀이 기록, 틀린 횟수, 오답노트, 즐겨찾기, 모의고사 기록이 모두 지워져요.', {
       okText: '초기화',
       destructive: true,
     });
