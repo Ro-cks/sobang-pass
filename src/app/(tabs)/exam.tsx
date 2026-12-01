@@ -4,20 +4,24 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ExamSummaryLine } from '@/components/exam';
 import { Button, Card, Chip, EmptyState, Notice, Screen, SectionHeader, TopBar } from '@/components/ui';
-import { SUBJECTS, type SubjectId } from '@/content';
+import { type SubjectId } from '@/content';
 import { countAvailable, EXAM_RULES, useExamSession } from '@/stores/examSession';
+import { useMySubjects } from '@/stores/settings';
 import { useStudyStore } from '@/stores/study';
 import { colors, type } from '@/theme';
 
 export default function ExamScreen() {
-  const [subjectIds, setSubjectIds] = useState<SubjectId[]>(['fire-science', 'fire-law']);
+  const mySubjects = useMySubjects();
+  const [picked, setPicked] = useState<SubjectId[]>(() => mySubjects.map((s) => s.id));
+  // 공부 과목을 바꾼 뒤에도 내 과목에 있는 것만 출제합니다.
+  const subjectIds = mySubjects.map((s) => s.id).filter((id) => picked.includes(id));
   const [perSubject, setPerSubject] = useState(20);
   const [includeVariants, setIncludeVariants] = useState(true);
   const exams = useStudyStore((s) => s.exams);
   const start = useExamSession((s) => s.start);
 
   const toggleSubject = (id: SubjectId) =>
-    setSubjectIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const counts = subjectIds.map((id) => Math.min(perSubject, countAvailable(id, includeVariants)));
   const total = counts.reduce((a, b) => a + b, 0);
@@ -32,7 +36,7 @@ export default function ExamScreen() {
         <View style={{ gap: 10 }}>
           <Text style={type.h3}>과목</Text>
           <View style={styles.chips}>
-            {SUBJECTS.map((s) => (
+            {mySubjects.map((s) => (
               <Chip key={s.id} label={s.name} selected={subjectIds.includes(s.id)} color={s.color} onPress={() => toggleSubject(s.id)} />
             ))}
           </View>
@@ -61,7 +65,7 @@ export default function ExamScreen() {
         </View>
 
         {short && subjectIds.length ? (
-          <Notice tone="warning" text="지금은 샘플 문항만 있어서 과목별로 가진 문항만큼만 출제돼요. 실제 문항을 등록하면 정해진 수만큼 나와요." />
+          <Notice tone="warning" text="문항이 모자란 과목은 가진 문항만큼만 출제돼요." />
         ) : null}
 
         <View style={styles.summary}>
@@ -76,7 +80,7 @@ export default function ExamScreen() {
           icon="play"
           disabled={!subjectIds.length || total === 0}
           onPress={() => {
-            start({ subjectIds: SUBJECTS.map((s) => s.id).filter((id) => subjectIds.includes(id)), perSubject, includeVariants });
+            start({ subjectIds, perSubject, includeVariants });
             router.push('/exam/session');
           }}
         />

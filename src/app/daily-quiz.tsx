@@ -17,7 +17,7 @@ export default function DailyQuizScreen() {
   const subjectIds = useSettingsStore((s) => s.reminder.subjectIds);
   const day = params.day || dateKey();
   const concept = (params.conceptId && getConcept(params.conceptId)) || pickConceptForDate(day, subjectIds);
-  const { daily, recordDaily } = useStudyStore();
+  const { daily, recordDaily, recordConceptAnswer } = useStudyStore();
   const [{ choices, answerIndex }] = useState(() => buildConceptChoices(concept, `${day}-${concept.id}`));
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -30,7 +30,10 @@ export default function DailyQuizScreen() {
   const isToday = day === dateKey();
 
   const choose = (i: number) => {
+    if (selected !== null) return;
     setSelected(i);
+    // 개념별 틀린 횟수는 다시 풀 때마다 쌓입니다. (오늘의 퀴즈 연속 기록은 첫 풀이만)
+    recordConceptAnswer(concept.id, i === answerIndex);
     // 오늘 날짜의 첫 풀이만 기록 (알림을 늦게 눌러도 그날 기록으로 남음)
     if (!previous && day <= dateKey()) recordDaily(day, { conceptId: concept.id, correct: i === answerIndex });
   };
@@ -67,7 +70,13 @@ export default function DailyQuizScreen() {
           </Card>
           <View style={{ gap: 10 }}>
             <Button
-              title={`${subject?.name ?? ''} 개념카드 더 보기`}
+              title="개념 퀴즈 더 풀기"
+              icon="help-circle-outline"
+              onPress={() => router.replace({ pathname: '/concept-quiz', params: { source: 'mine' } })}
+            />
+            <Button
+              title={`${subject?.name ?? ''} 개념카드 보기`}
+              variant="outline"
               icon="albums-outline"
               onPress={() => router.replace({ pathname: '/concepts/[subjectId]', params: { subjectId: concept.subjectId } })}
             />

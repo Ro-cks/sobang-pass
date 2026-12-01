@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ChoiceList, QuestionHeader } from '@/components/study';
-import { Button, Card, EmptyState, IconButton, ProgressBar, Screen } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, IconButton, ProgressBar, Screen } from '@/components/ui';
 import { getQuestion, getQuestions, getSubject, isSubjectId, QUESTIONS, type Question } from '@/content';
 import { shuffle } from '@/lib/random';
+import { getMySubjectIds } from '@/stores/settings';
 import { useStudyStore } from '@/stores/study';
 import { toast } from '@/stores/toast';
 import { colors, radius, type } from '@/theme';
@@ -20,7 +21,7 @@ const SOURCE_LABEL: Record<Source, string> = {
   variant: '변형문제',
   all: '단원 학습',
   wrong: '오답노트',
-  bookmark: '북마크',
+  bookmark: '즐겨찾기',
   random: '랜덤 10문제',
   ids: '다시 풀기',
 };
@@ -38,8 +39,10 @@ function buildList(p: Params): Question[] {
       return fromIds(bookmarkIds);
     case 'ids':
       return fromIds((p.ids ?? '').split(',').filter(Boolean));
-    case 'random':
-      return shuffle(subjectId ? getQuestions({ subjectId }) : QUESTIONS).slice(0, 10);
+    case 'random': {
+      const mine = getMySubjectIds();
+      return shuffle(subjectId ? getQuestions({ subjectId }) : QUESTIONS.filter((q) => mine.includes(q.subjectId))).slice(0, 10);
+    }
     case 'variant':
       return getQuestions({ subjectId, type: 'variant', chapter: p.chapter });
     case 'all':
@@ -62,9 +65,9 @@ export default function PracticeScreen() {
   const [results, setResults] = useState<Record<string, boolean>>({});
   const [finished, setFinished] = useState(false);
 
-  const { recordAnswer, removeWrong, toggleBookmark, bookmarkIds } = useStudyStore();
+  const { recordAnswer, removeWrong, toggleBookmark, bookmarkIds, attempts } = useStudyStore();
 
-  const title = [subject?.shortName ?? (source === 'random' ? '전 과목' : null), params.year ? `${params.year}년` : null, params.chapter ?? SOURCE_LABEL[source]]
+  const title = [subject?.shortName ?? (source === 'random' ? '내 과목' : null), params.year ? `${params.year}년` : null, params.chapter ?? SOURCE_LABEL[source]]
     .filter(Boolean)
     .join(' · ');
 
@@ -74,12 +77,12 @@ export default function PracticeScreen() {
         <Stack.Screen options={{ title }} />
         <EmptyState
           icon={source === 'wrong' ? 'happy-outline' : 'file-tray-outline'}
-          title={source === 'wrong' ? '오답노트가 비어 있어요' : source === 'bookmark' ? '북마크한 문제가 없어요' : '문제가 없어요'}
+          title={source === 'wrong' ? '오답노트가 비어 있어요' : source === 'bookmark' ? '즐겨찾기한 문제가 없어요' : '문제가 없어요'}
           description={
             source === 'wrong'
               ? '문제를 풀다 틀리면 여기에 모여요.'
               : source === 'bookmark'
-                ? '문제 화면 오른쪽 위 책갈피를 눌러 저장하세요.'
+                ? '문제 화면 오른쪽 위 별을 눌러 저장하세요.'
                 : '아직 등록된 문항이 없어요.'
           }
           actionLabel="돌아가기"
@@ -138,6 +141,7 @@ export default function PracticeScreen() {
   const revealed = selected !== null;
   const isCorrect = selected === answerIndex;
   const bookmarked = bookmarkIds.includes(q.id);
+  const wrongCount = attempts[q.id]?.wrong ?? 0;
 
   const choose = (i: number) => {
     if (revealed) return;
@@ -167,12 +171,12 @@ export default function PracticeScreen() {
           title,
           headerRight: () => (
             <IconButton
-              icon={bookmarked ? 'bookmark' : 'bookmark-outline'}
-              color={bookmarked ? colors.info : colors.text}
-              label={bookmarked ? '북마크 해제' : '북마크'}
+              icon={bookmarked ? 'star' : 'star-outline'}
+              color={bookmarked ? colors.warning : colors.text}
+              label={bookmarked ? '즐겨찾기 해제' : '즐겨찾기'}
               onPress={() => {
                 toggleBookmark(q.id);
-                toast(bookmarked ? '북마크를 해제했어요' : '북마크에 저장했어요');
+                toast(bookmarked ? '즐겨찾기를 해제했어요' : '즐겨찾기에 저장했어요');
               }}
             />
           ),
@@ -180,6 +184,7 @@ export default function PracticeScreen() {
       />
       <View style={{ gap: 6 }}>
         <View style={styles.progressRow}>
+          {wrongCount ? <Badge label={`지금까지 ${wrongCount}번 틀림`} color={colors.danger} bg={colors.dangerSoft} /> : <View />}
           <Text style={type.caption}>
             {index + 1} / {questions.length}
           </Text>
@@ -210,7 +215,7 @@ export default function PracticeScreen() {
 }
 
 const styles = StyleSheet.create({
-  progressRow: { flexDirection: 'row', justifyContent: 'flex-end' },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   explain: { borderRadius: radius.lg, padding: 16, gap: 8 },
   explainHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bigScore: { fontSize: 48, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },

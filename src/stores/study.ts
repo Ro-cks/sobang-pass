@@ -28,10 +28,16 @@ export interface DailyQuizLog {
 }
 
 interface StudyState {
+  /** 문제별 풀이 기록 (맞힌·틀린 횟수) */
   attempts: Record<string, AttemptStat>;
+  /** 개념 퀴즈(오늘의 퀴즈 포함)별 풀이 기록 */
+  conceptAttempts: Record<string, AttemptStat>;
   /** 오답노트 (최근 틀린 문제가 앞) */
   wrongIds: string[];
+  /** 즐겨찾기한 문제 (예전 이름 '북마크'를 그대로 저장 키로 씀) */
   bookmarkIds: string[];
+  /** 즐겨찾기한 개념 */
+  favoriteConceptIds: string[];
   memorizedConceptIds: string[];
   exams: ExamRecord[];
   /** 날짜(YYYY-MM-DD)별 오늘의 퀴즈 기록 */
@@ -40,8 +46,10 @@ interface StudyState {
   activity: Record<string, { solved: number; correct: number }>;
 
   recordAnswer: (questionId: string, correct: boolean) => void;
+  recordConceptAnswer: (conceptId: string, correct: boolean) => void;
   removeWrong: (questionId: string) => void;
   toggleBookmark: (questionId: string) => void;
+  toggleFavoriteConcept: (conceptId: string) => void;
   toggleMemorized: (conceptId: string) => void;
   addExam: (record: ExamRecord) => void;
   recordDaily: (day: string, log: DailyQuizLog) => void;
@@ -50,13 +58,24 @@ interface StudyState {
 
 const initial = {
   attempts: {},
+  conceptAttempts: {},
   wrongIds: [],
   bookmarkIds: [],
+  favoriteConceptIds: [],
   memorizedConceptIds: [],
   exams: [],
   daily: {},
   activity: {},
 };
+
+function nextStat(prev: AttemptStat | undefined, correct: boolean): AttemptStat {
+  const p = prev ?? { correct: 0, wrong: 0, last: false, at: 0 };
+  return { correct: p.correct + (correct ? 1 : 0), wrong: p.wrong + (correct ? 0 : 1), last: correct, at: Date.now() };
+}
+
+function toggleIn(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((x) => x !== id) : [id, ...list];
+}
 
 export const useStudyStore = create<StudyState>()(
   persist(
@@ -65,32 +84,23 @@ export const useStudyStore = create<StudyState>()(
 
       recordAnswer: (questionId, correct) =>
         set((s) => {
-          const prev = s.attempts[questionId] ?? { correct: 0, wrong: 0, last: false, at: 0 };
           const today = dateKey();
           const act = s.activity[today] ?? { solved: 0, correct: 0 };
           return {
-            attempts: {
-              ...s.attempts,
-              [questionId]: {
-                correct: prev.correct + (correct ? 1 : 0),
-                wrong: prev.wrong + (correct ? 0 : 1),
-                last: correct,
-                at: Date.now(),
-              },
-            },
+            attempts: { ...s.attempts, [questionId]: nextStat(s.attempts[questionId], correct) },
             wrongIds: correct ? s.wrongIds : [questionId, ...s.wrongIds.filter((id) => id !== questionId)],
             activity: { ...s.activity, [today]: { solved: act.solved + 1, correct: act.correct + (correct ? 1 : 0) } },
           };
         }),
 
+      recordConceptAnswer: (conceptId, correct) =>
+        set((s) => ({ conceptAttempts: { ...s.conceptAttempts, [conceptId]: nextStat(s.conceptAttempts[conceptId], correct) } })),
+
       removeWrong: (questionId) => set((s) => ({ wrongIds: s.wrongIds.filter((id) => id !== questionId) })),
 
-      toggleBookmark: (questionId) =>
-        set((s) => ({
-          bookmarkIds: s.bookmarkIds.includes(questionId)
-            ? s.bookmarkIds.filter((id) => id !== questionId)
-            : [questionId, ...s.bookmarkIds],
-        })),
+      toggleBookmark: (questionId) => set((s) => ({ bookmarkIds: toggleIn(s.bookmarkIds, questionId) })),
+
+      toggleFavoriteConcept: (conceptId) => set((s) => ({ favoriteConceptIds: toggleIn(s.favoriteConceptIds, conceptId) })),
 
       toggleMemorized: (conceptId) =>
         set((s) => ({
@@ -108,10 +118,12 @@ export const useStudyStore = create<StudyState>()(
     {
       name: 'study-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ attempts, wrongIds, bookmarkIds, memorizedConceptIds, exams, daily, activity }) => ({
+      partialize: ({ attempts, conceptAttempts, wrongIds, bookmarkIds, favoriteConceptIds, memorizedConceptIds, exams, daily, activity }) => ({
         attempts,
+        conceptAttempts,
         wrongIds,
         bookmarkIds,
+        favoriteConceptIds,
         memorizedConceptIds,
         exams,
         daily,

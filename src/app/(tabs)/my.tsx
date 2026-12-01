@@ -3,14 +3,15 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
+import { studyPlanSummary } from '@/components/studyPlan';
 import { Badge, Button, Card, ListRow, ProgressBar, Screen, SectionHeader, Stat, TopBar } from '@/components/ui';
-import { CONCEPTS, SUBJECTS } from '@/content';
+import { CONCEPTS } from '@/content';
 import { CONTACT_EMAIL } from '@/content/legal';
 import { alert, confirm } from '@/lib/confirm';
 import { formatDday, formatTime } from '@/lib/date';
 import { friendlyError } from '@/lib/supabase';
 import { useAuth } from '@/services/auth';
-import { useSettingsStore } from '@/stores/settings';
+import { useMySubjects, useSettingsStore } from '@/stores/settings';
 import { dailyStreak, subjectStats, useStudyStore } from '@/stores/study';
 import { toast } from '@/stores/toast';
 import { colors, radius, type } from '@/theme';
@@ -21,7 +22,8 @@ export default function MyScreen() {
   const auth = useAuth();
   const { user } = auth;
   const { attempts, daily, memorizedConceptIds, exams, resetAll } = useStudyStore();
-  const { examDate, reminder } = useSettingsStore();
+  const { examDate, reminder, studyPlan } = useSettingsStore();
+  const mySubjects = useMySubjects();
   const overall = subjectStats(attempts);
 
   const signOut = async () => {
@@ -46,7 +48,7 @@ export default function MyScreen() {
   };
 
   const resetStudy = async () => {
-    const ok = await confirm('학습 기록을 초기화할까요?', '풀이 기록, 오답노트, 북마크, 모의고사 기록이 모두 지워져요.', {
+    const ok = await confirm('학습 기록을 초기화할까요?', '풀이 기록, 틀린 횟수, 오답노트, 즐겨찾기, 모의고사 기록이 모두 지워져요.', {
       okText: '초기화',
       destructive: true,
     });
@@ -95,7 +97,7 @@ export default function MyScreen() {
           <Stat label="외운 개념" value={`${memorizedConceptIds.length}/${CONCEPTS.length}`} />
           <Stat label="모의고사" value={`${exams.length}회`} />
         </View>
-        {SUBJECTS.map((s) => {
+        {mySubjects.map((s) => {
           const st = subjectStats(attempts, s.id);
           return (
             <View key={s.id} style={{ gap: 6 }}>
@@ -115,6 +117,12 @@ export default function MyScreen() {
       {/* 설정 */}
       <SectionHeader title="설정" />
       <Card style={{ paddingVertical: 0 }}>
+        <ListRow
+          icon="options-outline"
+          title="지원 분야 · 공부 과목"
+          subtitle={studyPlanSummary(studyPlan)}
+          onPress={() => router.push('/settings/study-plan')}
+        />
         <ListRow icon="calendar-outline" title="시험일 (D-day)" subtitle={examDate ? formatDday(examDate) : '설정 안 함'} onPress={() => router.push('/settings/exam-date')} />
         <ListRow
           icon="notifications-outline"

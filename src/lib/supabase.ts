@@ -19,6 +19,12 @@ const key =
 
 export const isSupabaseConfigured = Boolean(url && key);
 
+/**
+ * 카카오 로그인 버튼 표시 여부. Kakao Developers와 Supabase에 카카오 설정을 마친 뒤
+ * .env 에 EXPO_PUBLIC_KAKAO_LOGIN=true 를 넣으면 보입니다. (기본: 이메일·비밀번호만)
+ */
+export const isKakaoLoginEnabled = isSupabaseConfigured && process.env.EXPO_PUBLIC_KAKAO_LOGIN === 'true';
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, key!, {
       auth: {
